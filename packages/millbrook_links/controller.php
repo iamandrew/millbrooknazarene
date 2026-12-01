@@ -15,7 +15,7 @@ class Controller extends Package
 {
     protected $pkgHandle = 'millbrook_links';
     protected $appVersionRequired = '9.4.0';
-    protected $pkgVersion = '1.0.2';
+    protected $pkgVersion = '1.0.3';
     protected $pkgAutoloaderRegistries = [
         'src' => 'Concrete\Package\MillbrookLinks',
     ];
@@ -101,9 +101,12 @@ class Controller extends Package
         if ($group) {
             $config->save('auth.google.registration.group', (int) $group->getGroupID());
         }
-        $config->save('auth.google.email_filters.allowlist', ['~^millbrooknazarene\\.church$~i']);
+        $config->save('auth.google.email_filters.allowlist', [
+            '~^millbrooknazarene\\.church$~i',
+            '~^millbrooknazarene\\.co\\.uk$~i',
+        ]);
         $config->save('auth.google.email_filters.denylist', [
-            ['~.*~', t('Only millbrooknazarene.church Google accounts can sign in to Link Tools.')],
+            ['~.*~', t('Only millbrooknazarene.church or millbrooknazarene.co.uk Google accounts can sign in to Link Tools.')],
         ]);
     }
 

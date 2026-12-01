@@ -34,7 +34,7 @@ php concrete/bin/concrete c5:exec application/themes/millbrook/scripts/seed.php 
    - enables Google authentication
    - turns on auto-registration
    - assigns new Google users to **Link Managers**
-   - allowlists only `@millbrooknazarene.church`
+   - allowlists `@millbrooknazarene.church` and `@millbrooknazarene.co.uk`
 
 Team members then open `/tools/links` and choose **Continue with Google**.
 

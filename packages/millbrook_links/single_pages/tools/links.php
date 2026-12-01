@@ -37,7 +37,7 @@ $publicUrl = static function (string $slug): string {
   <?php if (!empty($needsLogin)) { ?>
     <section class="ml-links__panel ml-links__panel--login">
       <h2>Sign in to continue</h2>
-      <p>Use your <strong>@millbrooknazarene.church</strong> Google account.</p>
+      <p>Use your <strong>@millbrooknazarene.church</strong> or <strong>@millbrooknazarene.co.uk</strong> Google account.</p>
       <a class="ml-links__button ml-links__button--google" href="<?= h($googleAuthUrl) ?>">Continue with Google</a>
       <p class="ml-links__hint">Having trouble? You can also use the <a href="<?= h($loginUrl) ?>">site login page</a>.</p>
     </section>
