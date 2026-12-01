@@ -1,0 +1,9 @@
+{
+    "name": "millbrook/links",
+    "description": "Millbrook QR links and redirect tools",
+    "type": "library",
+    "require": {
+        "php": ">=8.1",
+        "chillerlan/php-qrcode": "^5.0"
+    }
+}

@@ -74,31 +74,6 @@ $app->bind(\Application\Form\SilentSpamGuard::class, static function ($app) {
     return new \Application\Form\SilentSpamGuard($app);
 });
 
-$redirects = require DIR_APPLICATION . '/config/redirects.php';
-if (is_array($redirects)) {
-    foreach ($redirects as $path => $destination) {
-        if (!is_string($path) || $path === '' || $path[0] !== '/' || !is_string($destination) || $destination === '') {
-            continue;
-        }
-
-        $handle = 'app_redirect_' . trim(str_replace('/', '_', $path), '_');
-
-        \Route::register(
-            $path,
-            static function () use ($destination) {
-                // 302 so browsers do not permanently cache a destination we may change later.
-                return new \Symfony\Component\HttpFoundation\RedirectResponse($destination, 302);
-            },
-            $handle,
-            [],
-            [],
-            '',
-            [],
-            ['GET', 'HEAD']
-        );
-    }
-}
-
 \Route::register(
     '/kids-club-2026/register',
     static function () {

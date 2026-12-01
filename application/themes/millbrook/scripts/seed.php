@@ -32,12 +32,14 @@ $seedMap = [
     'whats-on-express' => __DIR__ . '/migrate_whats_on_to_express.php',
     'launch-seo' => __DIR__ . '/set_launch_seo.php',
     'email-domain' => __DIR__ . '/update_email_domain.php',
+    'millbrook-links' => __DIR__ . '/install_millbrook_links.php',
 ];
 
 $seedGroups = [
     'deploy' => [
         'hero-attributes',
         'navigation-attributes',
+        'millbrook-links',
     ],
     'launch-content' => [
         'hero-attributes',
