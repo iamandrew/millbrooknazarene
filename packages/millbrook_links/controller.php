@@ -15,7 +15,7 @@ class Controller extends Package
 {
     protected $pkgHandle = 'millbrook_links';
     protected $appVersionRequired = '9.4.0';
-    protected $pkgVersion = '1.0.1';
+    protected $pkgVersion = '1.0.2';
     protected $pkgAutoloaderRegistries = [
         'src' => 'Concrete\Package\MillbrookLinks',
     ];

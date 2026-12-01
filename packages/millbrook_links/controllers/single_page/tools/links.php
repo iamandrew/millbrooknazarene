@@ -17,8 +17,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class Links extends PageController
 {
-    protected $helpers = ['form', 'token', 'text'];
-
     public function view()
     {
         $this->prepareChrome();
