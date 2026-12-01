@@ -160,6 +160,10 @@ class Links extends PageController
         }
 
         $download = (string) $this->request->query->get('download', '') === '1';
+        $format = strtolower((string) $this->request->query->get('format', 'png'));
+        if (!in_array($format, ['png', 'svg'], true)) {
+            $format = 'png';
+        }
         $fg = (string) $this->request->query->get('fg', $link['qr_foreground']);
         $bg = (string) $this->request->query->get('bg', $link['qr_background']);
         $logo = $this->request->query->has('logo')
@@ -167,20 +171,23 @@ class Links extends PageController
             : !empty($link['qr_include_logo']);
 
         try {
-            $png = (new QrGenerator())->png($this->publicUrl($link['slug']), $fg, $bg, $logo);
+            $generator = new QrGenerator();
+            $body = $format === 'svg'
+                ? $generator->svg($this->publicUrl($link['slug']), $fg, $bg, $logo)
+                : $generator->png($this->publicUrl($link['slug']), $fg, $bg, $logo);
         } catch (Exception $e) {
             return new Response($e->getMessage(), 400);
         }
 
         $headers = [
-            'Content-Type' => 'image/png',
+            'Content-Type' => $format === 'svg' ? 'image/svg+xml; charset=utf-8' : 'image/png',
             'Cache-Control' => 'no-store',
         ];
         if ($download) {
-            $headers['Content-Disposition'] = 'attachment; filename="millbrook-' . $link['slug'] . '-qr.png"';
+            $headers['Content-Disposition'] = 'attachment; filename="millbrook-' . $link['slug'] . '-qr.' . $format . '"';
         }
 
-        return $this->app->make(ResponseFactoryInterface::class)->create($png, 200, $headers);
+        return $this->app->make(ResponseFactoryInterface::class)->create($body, 200, $headers);
     }
 
     public function contrast_check()

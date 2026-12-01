@@ -37,28 +37,41 @@
   var logo = qs("[data-ml-logo]", form);
   var contrastEl = qs("[data-ml-contrast]");
   var qrImage = qs("[data-ml-qr-image]");
-  var qrDownload = qs("[data-ml-qr-download]");
+  var qrDownloadPng = qs("[data-ml-qr-download-png]");
+  var qrDownloadSvg = qs("[data-ml-qr-download-svg]");
   var base = appUrlBase();
 
   function refreshSlugPreview() {
     if (!slug || !preview) return;
-    var value = (slug.value || "your-slug").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+    var value = (slug.value || "your-slug")
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
     preview.textContent = (base || "") + "/go/" + (value || "your-slug");
   }
 
-  function refreshQr() {
-    if (!qrImage) return;
+  function buildQrUrl(format, download) {
+    if (!qrImage) return "";
     var url = new URL(qrImage.getAttribute("data-base"), window.location.origin);
     if (fg) url.searchParams.set("fg", fg.value);
     if (bg) url.searchParams.set("bg", bg.value);
     if (logo) url.searchParams.set("logo", logo.checked ? "1" : "0");
-    url.searchParams.set("t", String(Date.now()));
-    qrImage.src = url.toString();
-    if (qrDownload) {
-      var download = new URL(url.toString());
-      download.searchParams.set("download", "1");
-      download.searchParams.delete("t");
-      qrDownload.href = download.toString();
+    url.searchParams.set("format", format || "png");
+    if (download) url.searchParams.set("download", "1");
+    return url;
+  }
+
+  function refreshQr() {
+    if (!qrImage) return;
+    var previewUrl = buildQrUrl("png", false);
+    previewUrl.searchParams.set("t", String(Date.now()));
+    qrImage.src = previewUrl.toString();
+
+    if (qrDownloadPng) {
+      qrDownloadPng.href = buildQrUrl("png", true).toString();
+    }
+    if (qrDownloadSvg) {
+      qrDownloadSvg.href = buildQrUrl("svg", true).toString();
     }
   }
 
@@ -99,4 +112,5 @@
   });
 
   refreshSlugPreview();
+  refreshQr();
 })();

@@ -10,6 +10,12 @@ $token = $app->make('token');
 $publicUrl = static function (string $slug): string {
     return rtrim((string) \Core::getApplicationURL(), '/') . '/go/' . rawurlencode($slug);
 };
+
+$hostLabel = static function (string $url): string {
+    $host = parse_url($url, PHP_URL_HOST);
+
+    return is_string($host) && $host !== '' ? $host : $url;
+};
 ?>
 
 <div class="ml-links">
@@ -108,7 +114,7 @@ $publicUrl = static function (string $slug): string {
           <div class="ml-links__actions">
             <button type="submit" class="ml-links__button">Save link</button>
             <?php if ($isEdit) { ?>
-              <button type="button" class="ml-links__ghost" data-ml-copy="<?= h($publicUrl($link['slug'])) ?>">Copy short URL</button>
+              <button type="button" class="ml-links__button ml-links__button--quiet" data-ml-copy="<?= h($publicUrl($link['slug'])) ?>">Copy short URL</button>
             <?php } ?>
           </div>
         </form>
@@ -129,15 +135,15 @@ $publicUrl = static function (string $slug): string {
             <img src="<?= h($qrPreviewUrl) ?>" alt="QR code preview" data-ml-qr-image data-base="<?= h($qrPreviewUrl) ?>">
           </div>
           <div class="ml-links__actions">
-            <a class="ml-links__button" data-ml-qr-download href="<?= h($qrPreviewUrl . '?download=1') ?>">Download PNG</a>
+            <a class="ml-links__button" data-ml-qr-download-png href="<?= h($qrPreviewUrl . '?download=1&format=png') ?>">Download PNG</a>
+            <a class="ml-links__button ml-links__button--quiet" data-ml-qr-download-svg href="<?= h($qrPreviewUrl . '?download=1&format=svg') ?>">Download SVG</a>
           </div>
           <p class="ml-links__meta">
-            Scans: <strong><?= (int) $link['hit_count'] ?></strong>
+            <span><strong><?= (int) $link['hit_count'] ?></strong> scans</span>
             <?php if (!empty($link['last_hit_at'])) { ?>
-              · Last scan <?= h($link['last_hit_at']) ?>
+              <span>Last <?= h($link['last_hit_at']) ?></span>
             <?php } ?>
-            <br>
-            Created by <?= h($link['creator_name'] ?: 'Unknown') ?>
+            <span>Created by <?= h($link['creator_name'] ?: 'Unknown') ?></span>
           </p>
         <?php } else { ?>
           <p class="ml-links__hint">Save the link to preview and download its QR code.</p>
@@ -187,47 +193,49 @@ $publicUrl = static function (string $slug): string {
         <p>Create a short link for a form, event page, or giving campaign, then download a QR code for print.</p>
       </section>
     <?php } else { ?>
-      <div class="ml-links__table-wrap">
-        <table class="ml-links__table">
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Short URL</th>
-              <th>Destination</th>
-              <th>Creator</th>
-              <th>Scans</th>
-              <th>Status</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($links as $row) { ?>
-              <tr>
-                <td><?= h($row['title']) ?></td>
-                <td>
-                  <a href="<?= h($publicUrl($row['slug'])) ?>" target="_blank" rel="noopener"><?= h('/go/' . $row['slug']) ?></a>
-                  <?php if (!empty($row['legacy_path'])) { ?>
-                    <div class="ml-links__hint">also <?= h($row['legacy_path']) ?></div>
-                  <?php } ?>
-                </td>
-                <td class="ml-links__dest"><a href="<?= h($row['destination_url']) ?>" target="_blank" rel="noopener"><?= h($row['destination_url']) ?></a></td>
-                <td><?= h($row['creator_name']) ?></td>
-                <td>
-                  <?= (int) $row['hit_count'] ?>
-                  <?php if (!empty($row['last_hit_at'])) { ?>
-                    <div class="ml-links__hint"><?= h($row['last_hit_at']) ?></div>
-                  <?php } ?>
-                </td>
-                <td><?= !empty($row['is_active']) ? 'Active' : 'Off' ?></td>
-                <td class="ml-links__row-actions">
-                  <a href="<?= h((string) Url::to('/tools/links/edit/' . $row['id'])) ?>">Edit</a>
-                  <a href="<?= h((string) Url::to('/tools/links/qr/' . $row['id'] . '?download=1')) ?>">QR</a>
-                  <button type="button" class="ml-links__linkish" data-ml-copy="<?= h($publicUrl($row['slug'])) ?>">Copy</button>
-                </td>
-              </tr>
-            <?php } ?>
-          </tbody>
-        </table>
+      <div class="ml-links__list">
+        <?php foreach ($links as $row) { ?>
+          <?php
+            $rowUrl = $publicUrl($row['slug']);
+            $qrBase = (string) Url::to('/tools/links/qr/' . $row['id']);
+          ?>
+          <article class="ml-links__card">
+            <div class="ml-links__card-main">
+              <div class="ml-links__card-top">
+                <h2 class="ml-links__card-title"><?= h($row['title']) ?></h2>
+                <span class="ml-links__badge <?= !empty($row['is_active']) ? 'ml-links__badge--on' : 'ml-links__badge--off' ?>">
+                  <?= !empty($row['is_active']) ? 'Active' : 'Off' ?>
+                </span>
+              </div>
+
+              <div class="ml-links__card-url">
+                <a href="<?= h($rowUrl) ?>" target="_blank" rel="noopener"><?= h('/go/' . $row['slug']) ?></a>
+                <?php if (!empty($row['legacy_path'])) { ?>
+                  <span class="ml-links__hint">also <?= h($row['legacy_path']) ?></span>
+                <?php } ?>
+              </div>
+
+              <a class="ml-links__card-dest" href="<?= h($row['destination_url']) ?>" target="_blank" rel="noopener" title="<?= h($row['destination_url']) ?>">
+                <?= h($hostLabel($row['destination_url'])) ?>
+              </a>
+
+              <p class="ml-links__card-meta">
+                <span><?= h($row['creator_name']) ?></span>
+                <span><?= (int) $row['hit_count'] ?> scans</span>
+                <?php if (!empty($row['last_hit_at'])) { ?>
+                  <span><?= h($row['last_hit_at']) ?></span>
+                <?php } ?>
+              </p>
+            </div>
+
+            <div class="ml-links__card-actions">
+              <a class="ml-links__button ml-links__button--quiet" href="<?= h((string) Url::to('/tools/links/edit/' . $row['id'])) ?>">Edit</a>
+              <a class="ml-links__button ml-links__button--quiet" href="<?= h($qrBase . '?download=1&format=png') ?>">PNG</a>
+              <a class="ml-links__button ml-links__button--quiet" href="<?= h($qrBase . '?download=1&format=svg') ?>">SVG</a>
+              <button type="button" class="ml-links__button ml-links__button--quiet" data-ml-copy="<?= h($rowUrl) ?>">Copy</button>
+            </div>
+          </article>
+        <?php } ?>
       </div>
     <?php } ?>
   <?php } ?>
