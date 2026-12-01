@@ -61,7 +61,7 @@ class Links extends PageController
 
         $link = (new LinkRepository())->find((int) $id);
         if (!$link) {
-            $this->flash('error', t('Link not found.'));
+            $this->flash('error', t('We could not find that link.'));
             $this->redirect('/tools/links');
 
             return;
@@ -104,16 +104,16 @@ class Links extends PageController
         if ($id) {
             $existing = $repo->find($id);
             if (!$existing) {
-                $this->flash('error', t('Link not found.'));
+                $this->flash('error', t('We could not find that link.'));
                 $this->redirect('/tools/links');
 
                 return;
             }
             $link = $repo->update($existing, $data, $user);
-            $this->flash('success', t('Link updated.'));
+            $this->flash('success', t('Your changes have been saved.'));
         } else {
             $link = $repo->create($data, $user);
-            $this->flash('success', t('Link created.'));
+            $this->flash('success', t('Your link is ready. You can download the QR code now.'));
         }
 
         $this->redirect('/tools/links/edit/' . $link['id']);
@@ -137,14 +137,14 @@ class Links extends PageController
         $repo = new LinkRepository();
         $link = $repo->find($id);
         if (!$link) {
-            $this->flash('error', t('Link not found.'));
+            $this->flash('error', t('We could not find that link.'));
             $this->redirect('/tools/links');
 
             return;
         }
 
         $repo->delete($link, new User());
-        $this->flash('success', t('Link deleted.'));
+        $this->flash('success', t('The link has been deleted.'));
         $this->redirect('/tools/links');
     }
 
@@ -295,23 +295,23 @@ class Links extends PageController
     {
         $errors = [];
         if ($data['title'] === '') {
-            $errors[] = t('Title is required.');
+            $errors[] = t('Please enter a name for this link.');
         }
         if ($data['slug'] === '' || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $data['slug'])) {
-            $errors[] = t('Slug must use lowercase letters, numbers, and hyphens.');
+            $errors[] = t('The link ending can only use lowercase letters, numbers and hyphens.');
         }
         if (!filter_var($data['destination_url'], FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $data['destination_url'])) {
-            $errors[] = t('Destination must be a valid http(s) URL.');
+            $errors[] = t('Please paste a full web address starting with https://');
         }
 
         $reserved = ['tools', 'go', 'login', 'dashboard', 'ccm', 'index.php', 'giving', 'contact'];
         if (in_array($data['slug'], $reserved, true)) {
-            $errors[] = t('That slug is reserved.');
+            $errors[] = t('That link ending is reserved. Please choose another.');
         }
 
         $repo = new LinkRepository();
         if ($repo->slugExists($data['slug'], $exceptId)) {
-            $errors[] = t('That slug is already in use.');
+            $errors[] = t('That link ending is already used by another link.');
         }
 
         $contrast = Contrast::evaluate($data['qr_foreground'], $data['qr_background']);

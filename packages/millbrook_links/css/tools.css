@@ -69,6 +69,37 @@
   max-width: 420px;
 }
 
+.ml-links__panel-intro {
+  margin: 0 0 1.1rem;
+  color: var(--ml-muted);
+}
+
+.ml-links__fieldset {
+  border: 1px solid var(--ml-line);
+  border-radius: 12px;
+  padding: 0.9rem 1rem 0.35rem;
+  margin: 0 0 1rem;
+}
+
+.ml-links__fieldset legend {
+  padding: 0 0.35rem;
+  font-weight: 700;
+  color: var(--ml-brand);
+}
+
+.ml-links__form .ml-links__hint {
+  display: block;
+  font-weight: 400;
+  margin-top: 0.25rem;
+}
+
+.ml-links__form .ml-links__hint strong {
+  display: inline;
+  word-break: break-all;
+  color: var(--ml-ink);
+  font-weight: 600;
+}
+
 .ml-links__grid {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;

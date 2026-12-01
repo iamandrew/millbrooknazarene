@@ -70,17 +70,16 @@ class Contrast
                 'ok' => false,
                 'warn' => false,
                 'ratio' => null,
-                'message' => 'Enter valid hex colours (for example #000000 and #FFFFFF).',
+                'message' => 'Please choose two colours for the QR code.',
             ];
         }
 
-        $formatted = number_format($ratio, 2);
         if ($ratio < 3.0) {
             return [
                 'ok' => false,
                 'warn' => false,
                 'ratio' => $ratio,
-                'message' => "Contrast {$formatted}:1 is too low. Use at least 3:1 so the QR code stays scannable.",
+                'message' => 'These colours are too similar. Pick a darker pattern colour or a lighter background so phones can read the code.',
             ];
         }
 
@@ -89,7 +88,7 @@ class Contrast
                 'ok' => true,
                 'warn' => true,
                 'ratio' => $ratio,
-                'message' => "Contrast {$formatted}:1 is acceptable but may be harder to scan or see. Prefer 4.5:1 or higher.",
+                'message' => 'These colours should work, but stronger contrast (like dark on white) is more reliable in print.',
             ];
         }
 
@@ -97,7 +96,7 @@ class Contrast
             'ok' => true,
             'warn' => false,
             'ratio' => $ratio,
-            'message' => "Contrast {$formatted}:1 looks good.",
+            'message' => 'These colours look clear and easy to scan.',
         ];
     }
 }
